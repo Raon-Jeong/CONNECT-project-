@@ -1,0 +1,10 @@
+# 모든 파트 공통 (Python 3.10 이상)
+numpy
+opencv-python
+pyyaml
+requests
+fastapi
+uvicorn[standard]
+httpx
+pyserial
+pytest

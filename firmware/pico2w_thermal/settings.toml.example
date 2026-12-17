@@ -1,0 +1,6 @@
+# 이 파일을 settings.toml 로 이름을 바꿔 CIRCUITPY 드라이브 맨 위에 둡니다.
+CIRCUITPY_WIFI_SSID = "공유기_이름"
+CIRCUITPY_WIFI_PASSWORD = "공유기_비밀번호"
+FLARE_CAM_ID = "1"                 # C1 은 1, C2 는 2
+FLARE_DEST_IP = "192.168.0.10"     # Raspberry Pi 5 의 주소
+FLARE_DEST_PORT = "5005"           # C1 은 5005, C2 는 5006

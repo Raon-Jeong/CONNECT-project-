@@ -1,0 +1,74 @@
+# FS-C 기본 설정 파일
+# - 이 파일은 통합 테스트 날 PM(정라온)만 고칩니다.
+# - 개인 실험 값은 config/local.yaml 을 만들어 같은 구조로 적으면 그 값이 우선합니다.
+# - 숫자는 모두 "초기값"입니다. 시험 결과로 바꿉니다(요구사항 NFR-DE-004).
+
+site:
+  name: "시험 프레임 1.5 m"
+  room: {width: 1.5, depth: 1.5}      # 바닥 가로(x)·세로(y), m
+  nozzle_height: 1.49                  # 바닥에서 노즐 끝까지 높이, m
+  orifice_mm: 1.0                      # 직분사 노즐 구멍 지름, mm
+
+# 노즐 유닛 위치(m)와 허용 각. pan_zero_deg = 팬 0도일 때 노즐이 향하는 방 안 방향(x축 기준 반시계 각도)
+nozzles:
+  N1: {id: 1, x: 0.30, y: 0.30, pan_zero_deg: 45,  pan_min: -90, pan_max: 90, tilt_min: 0, tilt_max: 55}
+  N2: {id: 2, x: 1.20, y: 1.20, pan_zero_deg: 225, pan_min: -90, pan_max: 90, tilt_min: 0, tilt_max: 55}
+
+# 카메라 1조 = 기존 CCTV(RGB) + 열화상. rtsp 가 비어 있으면 가상 카메라를 씁니다.
+cameras:
+  C1: {x: 0.05, y: 0.05, z: 1.45, look_at: [0.95, 0.95, 0.0], rtsp: "", thermal_port: 5005}
+  C2: {x: 1.45, y: 1.45, z: 1.45, look_at: [0.55, 0.55, 0.0], rtsp: "", thermal_port: 5006}
+
+image: {width: 640, height: 360, fps: 10}
+
+# 판단 기준 (요구사항 FR-AI-003/004/008, FR-CT-004/005/007)
+decision:
+  conf_fire: 0.45            # 불꽃 검출 신뢰도 하한
+  confirm_window: 10         # N 프레임 중
+  confirm_hits: 6            # M 프레임 이상이면 확정
+  thermal_abs_c: 60.0        # 고온부 절대 기준 (도)
+  thermal_delta_c: 20.0      # 또는 배경보다 이만큼 높음 (도)
+  candidate_timeout_sec: 2.0 # 후보가 이 시간 동안 검출되지 않으면 기각
+  aim_settle_sec: 0.8        # 서보가 자리 잡기를 기다리는 시간
+  spray_refresh_sec: 1.0     # 분사 명령을 다시 보내는 간격 (명령당 3초 한도보다 짧게)
+  spray_cmd_ms: 3000         # 명령 1개의 분사 시간 (ms, 한도 3000)
+  landing_settle_sec: 0.6    # 분사 시작 후 착수점을 보기 전 대기
+  landing_avg_frames: 4      # 착수점 평균에 쓰는 프레임 수
+  identify_sec: 0.6          # 노즐을 1개씩 차례로 켤 때, 앞 노즐의 착수점을 알아보는 시간
+  target_radius_m: 0.15      # 표적 반경 (지름 30 cm)
+  reaim_gain: 0.6            # 오차의 0.6배만큼 보정
+  reaim_max: 5               # 노즐당 재조준 한도
+  lost_sec: 1.5              # 불꽃 미검출 지속 시간
+  temp_drop_c: 15.0          # 최고 온도에서 이만큼 내려가면 '온도 하강'
+  sprinkler_after_sec: 5.0   # 직분사 정지 후 스프링클러만 유지
+  recheck_sec: 3.0           # 그 뒤 다시 확인
+  event_timeout_sec: 60.0    # 한 사건의 최대 시간 (넘으면 미진압)
+  fail_cooldown_sec: 10.0    # 미진압 뒤 다음 사건까지 쉬는 시간
+  aim_mode: feedback         # feedback(착수점 재조준) | fixed(한 번만 조준, 비교 시험용)
+  use_thermal: true          # 열화상이 없는 현장은 false (시간 변화 판별만 사용)
+
+flow:
+  q_min: 0.40                # 노즐 1개 유량 하한 L/min
+  q_max: 1.10                # 상한 L/min
+  allow_drop_m: 0.15         # 허용 낙하 e
+  sprinkler_lpm: 0.30        # 스프링클러 노즐 1개 유량(표시·가상용)
+
+# 추론 위치 전환 (FR-AI-009)
+failover:
+  hb_period_sec: 0.5
+  hb_timeout_sec: 1.0
+  hb_fail_count: 4
+  recover_sec: 10.0
+
+network:
+  server_url: "http://127.0.0.1:8000"   # 관제 서버(클라우드 쪽)
+  cloud_infer_url: "http://127.0.0.1:8100"
+  edge_infer_url: "http://127.0.0.1:8101" # 실물에서는 Jetson 주소 (예: http://192.168.0.30:8101)
+  pico_port: ""                          # 비우면 자동 탐색. 예: COM5, /dev/ttyACM0
+
+# Pico 2 구동 제한값 — firmware/pico2_drive/drive_config.py 와 같아야 합니다(계약 점검이 비교함)
+limits:
+  cmd_ttl_ms: 500
+  spray_max_ms: 3000
+  event_volume_l: 5.0
+  link_lost_ms: 1000

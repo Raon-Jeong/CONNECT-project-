@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+runs/
+*.pt
+*.engine
+*.onnx
+config/local.yaml
+.pytest_cache/
+.streamlit/secrets.toml
+cam_snapshot.jpg
+try_*.py
+*.mp4
+*.npy
+촬영/
